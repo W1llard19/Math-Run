@@ -322,7 +322,10 @@ Welcome to W1llard's games
 
     .fullscreen-button { font-size: 16px; }
 
-    .game-window:fullscreen {
+    .game-window.expanded {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
       width: 100vw;
       height: 100vh;
       max-width: none;
@@ -521,13 +524,18 @@ Welcome to W1llard's games
     const fullscreenButton = document.getElementById("fullscreenButton");
     let escapePressCount = 0;
     let escapeResetTimer;
-    let isExitingFullscreen = false;
-    let escapeGuardActive = false;
 
     function resetEscapePresses() {
       escapePressCount = 0;
-      escapeGuardActive = false;
       window.clearTimeout(escapeResetTimer);
+    }
+
+    function setExpanded(expanded) {
+      gameWindow.classList.toggle("expanded", expanded);
+      fullscreenButton.textContent = expanded ? "×" : "⛶";
+      fullscreenButton.setAttribute("aria-label", expanded ? "Exit fullscreen" : "Enter fullscreen");
+      fullscreenButton.title = expanded ? "Exit fullscreen" : "Fullscreen";
+      if (!expanded) resetEscapePresses();
     }
 
     function openGame(name) {
@@ -535,6 +543,14 @@ Welcome to W1llard's games
       const game = games.find(item => item.name === name);
       if (game && game.source) {
         gameStage.innerHTML = `<iframe src="${game.source}" title="${name}" allow="fullscreen" allowfullscreen></iframe>`;
+        const iframe = gameStage.querySelector("iframe");
+        iframe.addEventListener("load", () => {
+          try {
+            iframe.contentWindow.addEventListener("keydown", handleEscape, true);
+          } catch (error) {
+            console.error("Escape key forwarding is unavailable:", error);
+          }
+        });
       } else {
         gameStage.innerHTML = `
           <div>
@@ -554,61 +570,34 @@ Welcome to W1llard's games
 
     function closeGame() {
       resetEscapePresses();
-      isExitingFullscreen = true;
+      setExpanded(false);
       modal.classList.remove("open");
-      if (document.fullscreenElement === gameWindow) {
-        document.exitFullscreen().catch(() => {});
-      } else {
-        isExitingFullscreen = false;
-      }
       gameStage.replaceChildren();
     }
 
     document.getElementById("closeModal").addEventListener("click", closeGame);
-    fullscreenButton.addEventListener("click", async () => {
-      try {
-        if (!document.fullscreenElement) {
-          await gameWindow.requestFullscreen();
-        } else {
-          isExitingFullscreen = true;
-          await document.exitFullscreen();
-        }
-      } catch (error) {
-        console.error("Fullscreen is unavailable:", error);
-      }
-    });
-    document.addEventListener("fullscreenchange", () => {
-      const isFullscreen = document.fullscreenElement === gameWindow;
-      fullscreenButton.textContent = isFullscreen ? "×" : "⛶";
-      fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
-      fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
-
-      if (isFullscreen) {
-        isExitingFullscreen = false;
-        escapeGuardActive = false;
-      } else if (modal.classList.contains("open") && !isExitingFullscreen) {
-        escapeGuardActive = true;
-        gameWindow.requestFullscreen().catch(() => {});
-      }
+    fullscreenButton.addEventListener("click", () => {
+      setExpanded(!gameWindow.classList.contains("expanded"));
     });
     modal.addEventListener("click", event => {
       if (event.target === modal) closeGame();
     });
-    document.addEventListener("keydown", event => {
+    function handleEscape(event) {
       if (event.key !== "Escape" || !modal.classList.contains("open")) return;
 
-      if (document.fullscreenElement === gameWindow || escapeGuardActive) {
+      if (gameWindow.classList.contains("expanded")) {
         event.preventDefault();
         event.stopPropagation();
         escapePressCount += 1;
         window.clearTimeout(escapeResetTimer);
         escapeResetTimer = window.setTimeout(resetEscapePresses, 1500);
 
-        if (escapePressCount >= 3) closeGame();
+        if (escapePressCount >= 3) setExpanded(false);
       } else {
         closeGame();
       }
-    });
+    }
+    document.addEventListener("keydown", handleEscape, true);
   </script>
 </body>
 </html>
