@@ -390,6 +390,7 @@ Welcome to W1llard's games
         <button data-filter="puzzle"><span class="nav-icon">▦</span><span>Puzzle</span></button>
         <button data-filter="action"><span class="nav-icon">⚡</span><span>Action</span></button>
         <button data-filter="fnf"><span class="nav-icon">♫</span><span>FNF</span></button>
+        <button data-filter="proxy"><span class="nav-icon">🌐</span><span>Proxy</span></button>
       </nav>
     </aside>
 
@@ -404,16 +405,16 @@ Welcome to W1llard's games
       <section class="hero">
         <div class="hero-content">
           <div class="eyebrow">Featured this week</div>
-          <h1>Neon Drift</h1>
-          <p>Race through a glowing night city.</p>
-          <button class="primary" data-play="Neon Drift">Play now</button>
+          <h1>DDTO+</h1>
+          <p>Doki Doki Takeover Plus.</p>
+          <button class="primary" data-play="DDTO+">Play now</button>
         </div>
       </section>
 
       <section>
         <div class="section-heading">
           <h2 id="sectionTitle">Popular games</h2>
-          <span id="gameCount">19 games</span>
+          <span id="gameCount">8 games</span>
         </div>
         <div class="game-grid" id="gameGrid"></div>
         <div class="empty" id="empty">No games found.</div>
@@ -436,25 +437,14 @@ Welcome to W1llard's games
 
   <script>
     const games = [
-      { name: "Neon Drift", category: "action", symbol: "N", color: "linear-gradient(135deg, #fb6c62, #873bd1)" },
-      { name: "Block Puzzle", category: "puzzle", symbol: "▦", color: "linear-gradient(135deg, #18bca5, #3f71d2)" },
-      { name: "Sky Hopper", category: "arcade", symbol: "↑", color: "linear-gradient(135deg, #50b7ef, #4856b8)" },
-      { name: "Galaxy Dash", category: "action", symbol: "G", color: "linear-gradient(135deg, #8f6ef9, #252c67)" },
-      { name: "Brick Breaker", category: "arcade", symbol: "▰", color: "linear-gradient(135deg, #f39c4a, #d14d67)" },
-      { name: "Hexa Sort", category: "puzzle", symbol: "⬡", color: "linear-gradient(135deg, #7ecf62, #168d83)" },
-      { name: "Shadow Runner", category: "trending", symbol: "S", color: "linear-gradient(135deg, #626873, #16181d)" },
-      { name: "Word Stack", category: "puzzle", symbol: "W", color: "linear-gradient(135deg, #f1cf56, #de7d36)" },
-      { name: "Cube Arena", category: "action", symbol: "C", color: "linear-gradient(135deg, #ec5d84, #6e4bc4)" },
-      { name: "Snake Grid", category: "arcade", symbol: "S", color: "linear-gradient(135deg, #55ca73, #1b7b66)" },
-      { name: "Rocket League", category: "trending", symbol: "R", color: "linear-gradient(135deg, #4fc0dc, #3154a6)" },
-      { name: "Color Merge", category: "puzzle", symbol: "C", color: "linear-gradient(135deg, #c84ec4, #5e4fce)" },
       { name: "DDTO+", category: "fnf", symbol: "D", color: "linear-gradient(135deg, #f3a0c6, #6841a8)", source: "ddto-plus.html" },
       { name: "Doki Doki Literature Club!", category: "trending", symbol: "D", color: "linear-gradient(135deg, #f4a4bd, #7d334f)", source: "cldokidokiliteratureclub.html" },
       { name: "GTA III", category: "action", symbol: "G", color: "linear-gradient(135deg, #8aa66b, #2f3a28)", source: "clgta3.html" },
       { name: "Fears to Fathom: Home Alone", category: "trending", symbol: "F", color: "linear-gradient(135deg, #4f5b66, #171b20)", source: "clfearstofathomhomealone.html" },
       { name: "Friday Night Funkin'", category: "fnf", symbol: "F", color: "linear-gradient(135deg, #57c7db, #8247ba)", source: "clfridaynightfunkin.html" },
       { name: "FNF: Miku", category: "fnf", symbol: "M", color: "linear-gradient(135deg, #62d7d1, #4d70bd)", source: "clfnfmiku.html" },
-      { name: "osu!", category: "arcade", symbol: "O", color: "linear-gradient(135deg, #ff8fc7, #a94ccf)", source: "closu.html" }
+      { name: "osu!", category: "arcade", symbol: "O", color: "linear-gradient(135deg, #ff8fc7, #a94ccf)", source: "closu.html" },
+      { name: "Helios Browser", category: "proxy", symbol: "H", color: "linear-gradient(135deg, #4da8ff, #7156a8)", source: "helios-offline.html" }
     ];
 
     const grid = document.getElementById("gameGrid");
