@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+Welcome to W1llard's games
 <html lang="en">
 <head>
   <meta charset="UTF-8">
