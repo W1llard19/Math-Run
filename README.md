@@ -304,7 +304,13 @@
       background: var(--panel);
     }
 
-    .close-button {
+    .game-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .close-button,
+    .fullscreen-button {
       width: 34px;
       height: 34px;
       border: 0;
@@ -312,6 +318,17 @@
       color: var(--muted);
       background: transparent;
       font-size: 20px;
+    }
+
+    .fullscreen-button { font-size: 16px; }
+
+    .game-window:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
     }
 
     .game-stage {
@@ -323,6 +340,12 @@
     }
 
     .game-stage p { max-width: 440px; color: var(--muted); line-height: 1.6; }
+    .game-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
 
     @media (max-width: 820px) {
       .shell { grid-template-columns: 76px minmax(0, 1fr); }
@@ -389,7 +412,7 @@
       <section>
         <div class="section-heading">
           <h2 id="sectionTitle">Popular games</h2>
-          <span id="gameCount">12 games</span>
+          <span id="gameCount">13 games</span>
         </div>
         <div class="game-grid" id="gameGrid"></div>
         <div class="empty" id="empty">No games found.</div>
@@ -401,7 +424,10 @@
     <div class="game-window">
       <header class="game-header">
         <strong id="modalTitle">Game</strong>
-        <button class="close-button" id="closeModal" aria-label="Close">×</button>
+        <div class="game-actions">
+          <button class="fullscreen-button" id="fullscreenButton" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
+          <button class="close-button" id="closeModal" aria-label="Close">×</button>
+        </div>
       </header>
       <div class="game-stage" id="gameStage"></div>
     </div>
@@ -420,7 +446,8 @@
       { name: "Cube Arena", category: "action", symbol: "C", color: "linear-gradient(135deg, #ec5d84, #6e4bc4)" },
       { name: "Snake Grid", category: "arcade", symbol: "S", color: "linear-gradient(135deg, #55ca73, #1b7b66)" },
       { name: "Rocket League", category: "trending", symbol: "R", color: "linear-gradient(135deg, #4fc0dc, #3154a6)" },
-      { name: "Color Merge", category: "puzzle", symbol: "C", color: "linear-gradient(135deg, #c84ec4, #5e4fce)" }
+      { name: "Color Merge", category: "puzzle", symbol: "C", color: "linear-gradient(135deg, #c84ec4, #5e4fce)" },
+      { name: "DDTO+", category: "trending", symbol: "D", color: "linear-gradient(135deg, #f3a0c6, #6841a8)", source: "ddto-plus.html" }
     ];
 
     const grid = document.getElementById("gameGrid");
@@ -493,16 +520,23 @@
     const modal = document.getElementById("modal");
     const modalTitle = document.getElementById("modalTitle");
     const gameStage = document.getElementById("gameStage");
+    const gameWindow = modal.querySelector(".game-window");
+    const fullscreenButton = document.getElementById("fullscreenButton");
 
     function openGame(name) {
       modalTitle.textContent = name;
-      gameStage.innerHTML = `
-        <div>
-          <div style="font-size:54px">🎮</div>
-          <strong>${name} is ready</strong>
-          <p>This is a demo game launcher. Add your own game files or iframe source to this page when you're ready.</p>
-        </div>
-      `;
+      const game = games.find(item => item.name === name);
+      if (game && game.source) {
+        gameStage.innerHTML = `<iframe src="${game.source}" title="${name}" allow="fullscreen" allowfullscreen></iframe>`;
+      } else {
+        gameStage.innerHTML = `
+          <div>
+            <div style="font-size:54px">🎮</div>
+            <strong>${name} is ready</strong>
+            <p>This is a demo game launcher. Add your own game files or iframe source to this page when you're ready.</p>
+          </div>
+        `;
+      }
       modal.classList.add("open");
     }
 
@@ -512,6 +546,23 @@
     });
 
     document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    fullscreenButton.addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await gameWindow.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        console.error("Fullscreen is unavailable:", error);
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const isFullscreen = document.fullscreenElement === gameWindow;
+      fullscreenButton.textContent = isFullscreen ? "×" : "⛶";
+      fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+      fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+    });
     modal.addEventListener("click", event => {
       if (event.target === modal) modal.classList.remove("open");
     });
