@@ -389,6 +389,7 @@ Welcome to W1llard's games
         <button data-filter="arcade"><span class="nav-icon">◆</span><span>Arcade</span></button>
         <button data-filter="puzzle"><span class="nav-icon">▦</span><span>Puzzle</span></button>
         <button data-filter="action"><span class="nav-icon">⚡</span><span>Action</span></button>
+        <button data-filter="fnf"><span class="nav-icon">♫</span><span>FNF</span></button>
       </nav>
     </aside>
 
@@ -412,7 +413,7 @@ Welcome to W1llard's games
       <section>
         <div class="section-heading">
           <h2 id="sectionTitle">Popular games</h2>
-          <span id="gameCount">13 games</span>
+          <span id="gameCount">19 games</span>
         </div>
         <div class="game-grid" id="gameGrid"></div>
         <div class="empty" id="empty">No games found.</div>
@@ -447,7 +448,13 @@ Welcome to W1llard's games
       { name: "Snake Grid", category: "arcade", symbol: "S", color: "linear-gradient(135deg, #55ca73, #1b7b66)" },
       { name: "Rocket League", category: "trending", symbol: "R", color: "linear-gradient(135deg, #4fc0dc, #3154a6)" },
       { name: "Color Merge", category: "puzzle", symbol: "C", color: "linear-gradient(135deg, #c84ec4, #5e4fce)" },
-      { name: "DDTO+", category: "trending", symbol: "D", color: "linear-gradient(135deg, #f3a0c6, #6841a8)", source: "ddto-plus.html" }
+      { name: "DDTO+", category: "fnf", symbol: "D", color: "linear-gradient(135deg, #f3a0c6, #6841a8)", source: "ddto-plus.html" },
+      { name: "Doki Doki Literature Club!", category: "trending", symbol: "D", color: "linear-gradient(135deg, #f4a4bd, #7d334f)", source: "cldokidokiliteratureclub.html" },
+      { name: "GTA III", category: "action", symbol: "G", color: "linear-gradient(135deg, #8aa66b, #2f3a28)", source: "clgta3.html" },
+      { name: "Fears to Fathom: Home Alone", category: "trending", symbol: "F", color: "linear-gradient(135deg, #4f5b66, #171b20)", source: "clfearstofathomhomealone.html" },
+      { name: "Friday Night Funkin'", category: "fnf", symbol: "F", color: "linear-gradient(135deg, #57c7db, #8247ba)", source: "clfridaynightfunkin.html" },
+      { name: "FNF: Miku", category: "fnf", symbol: "M", color: "linear-gradient(135deg, #62d7d1, #4d70bd)", source: "clfnfmiku.html" },
+      { name: "osu!", category: "arcade", symbol: "O", color: "linear-gradient(135deg, #ff8fc7, #a94ccf)", source: "closu.html" }
     ];
 
     const grid = document.getElementById("gameGrid");
@@ -545,7 +552,15 @@ Welcome to W1llard's games
       if (button) openGame(button.dataset.play);
     });
 
-    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    function closeGame() {
+      modal.classList.remove("open");
+      if (document.fullscreenElement === gameWindow) {
+        document.exitFullscreen().catch(() => {});
+      }
+      gameStage.replaceChildren();
+    }
+
+    document.getElementById("closeModal").addEventListener("click", closeGame);
     fullscreenButton.addEventListener("click", async () => {
       try {
         if (!document.fullscreenElement) {
@@ -564,10 +579,10 @@ Welcome to W1llard's games
       fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
     });
     modal.addEventListener("click", event => {
-      if (event.target === modal) modal.classList.remove("open");
+      if (event.target === modal) closeGame();
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") modal.classList.remove("open");
+      if (event.key === "Escape" && modal.classList.contains("open")) closeGame();
     });
   </script>
 </body>
