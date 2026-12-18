@@ -519,6 +519,16 @@ Welcome to W1llard's games
     const gameStage = document.getElementById("gameStage");
     const gameWindow = modal.querySelector(".game-window");
     const fullscreenButton = document.getElementById("fullscreenButton");
+    let escapePressCount = 0;
+    let escapeResetTimer;
+    let isExitingFullscreen = false;
+    let escapeGuardActive = false;
+
+    function resetEscapePresses() {
+      escapePressCount = 0;
+      escapeGuardActive = false;
+      window.clearTimeout(escapeResetTimer);
+    }
 
     function openGame(name) {
       modalTitle.textContent = name;
@@ -543,9 +553,13 @@ Welcome to W1llard's games
     });
 
     function closeGame() {
+      resetEscapePresses();
+      isExitingFullscreen = true;
       modal.classList.remove("open");
       if (document.fullscreenElement === gameWindow) {
         document.exitFullscreen().catch(() => {});
+      } else {
+        isExitingFullscreen = false;
       }
       gameStage.replaceChildren();
     }
@@ -556,6 +570,7 @@ Welcome to W1llard's games
         if (!document.fullscreenElement) {
           await gameWindow.requestFullscreen();
         } else {
+          isExitingFullscreen = true;
           await document.exitFullscreen();
         }
       } catch (error) {
@@ -567,12 +582,32 @@ Welcome to W1llard's games
       fullscreenButton.textContent = isFullscreen ? "×" : "⛶";
       fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
       fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+
+      if (isFullscreen) {
+        isExitingFullscreen = false;
+        escapeGuardActive = false;
+      } else if (modal.classList.contains("open") && !isExitingFullscreen) {
+        escapeGuardActive = true;
+        gameWindow.requestFullscreen().catch(() => {});
+      }
     });
     modal.addEventListener("click", event => {
       if (event.target === modal) closeGame();
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && modal.classList.contains("open")) closeGame();
+      if (event.key !== "Escape" || !modal.classList.contains("open")) return;
+
+      if (document.fullscreenElement === gameWindow || escapeGuardActive) {
+        event.preventDefault();
+        event.stopPropagation();
+        escapePressCount += 1;
+        window.clearTimeout(escapeResetTimer);
+        escapeResetTimer = window.setTimeout(resetEscapePresses, 1500);
+
+        if (escapePressCount >= 3) closeGame();
+      } else {
+        closeGame();
+      }
     });
   </script>
 </body>
